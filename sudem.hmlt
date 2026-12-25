@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YKS Çalışma Defterim</title>
+<style>
+  :root {
+    --bg: #f7f4ec;
+    --bg-pattern: radial-gradient(rgba(50, 48, 44, 0.14) 1px, transparent 1px);
+    --surface: #fffdf8;
+    --surface-alt: #efeadd;
+    --text: #2c2a26;
+    --muted: #6f6a61;
+    --accent: #3d5a4c;
+    --accent-soft: rgba(61, 90, 76, 0.12);
+    --border: rgba(44, 42, 38, 0.14);
+    --danger: #b5453a;
+    --shadow: 0 6px 20px rgba(44, 42, 38, 0.06);
+    --radius: 16px;
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  body.theme-night {
+    --bg: #1e1f22;
+    --bg-pattern: none;
+    --surface: #282a2f;
+    --surface-alt: #32353c;
+    --text: #ebe7de;
+    --muted: #a6a197;
+    --accent: #d8a45b;
+    --accent-soft: rgba(216, 164, 91, 0.15);
+    --border: rgba(235, 231, 222, 0.12);
+    --danger: #e06c60;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  body.theme-pastel {
+    --bg: #eef2f6;
+    --bg-pattern: radial-gradient(rgba(96, 114, 138, 0.13) 1px, transparent 1px);
+    --surface: #ffffff;
+    --surface-alt: #e3e8f0;
+    --text: #313b47;
+    --muted: #6b7788;
+    --accent: #7a74a8;
+    --accent-soft: rgba(122, 116, 168, 0.13);
+    --border: rgba(49, 59, 71, 0.1);
+    --danger: #c46a6a;
+    --shadow: 0 6px 20px rgba(49, 59, 71, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--bg);
+    background-image: var(--bg-pattern);
+    background-size: 20px 20px;
+    color: var(--text);
+    min-height: 100vh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Custom local background layer */
+  #custom-bg {
+    position: fixed;
+    inset: -20px;
+    background-size: cover;
+    background-position: center;
+    z-index: -2;
+    display: none;
+  }
+  #custom-bg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: none;
+    pointer-events: none;
+  }
+
+  /* Top Bar */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-left { display: flex; align-items: center; gap: 12px; }
+  .icon-btn {
+    background: var(--surface-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s, background 0.2s;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+  .brand { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+  .top-right { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .status-pill {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-alt);
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Side Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 82vw;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 60;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px;
+    overflow-y: auto;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    padding: 6px 10px 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+  .view { display: none; animation: fadeIn 0.2s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card h2 { font-family: var(--font-display); font-size: 20px; margin-bottom: 10px; }
+  .card h3 { font-size: 15px; margin-bottom: 8px; }
+  .muted { color: var(--muted); font-size: 13px; }
+
+  /* Quote Hero */
+  .quote-card { text-align: center; padding: 30px 22px; }
+  .quote-text {
+    font-family: var(--font-display);
+    font-size: 24px;
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+  .quote-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Buttons & Inputs */
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.97); }
+  .btn-soft {
+    background: var(--surface-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+  }
+  textarea { resize: vertical; min-height: 90px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  /* Start Action Area */
+  .start-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
+  .start-banner strong { font-size: 16px; display: block; }
+
+  /* Modular Circular Tabs */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .mod-tile {
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .mod-tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .mod-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .mod-title { font-size: 14px; font-weight: 600; }
+  .mod-sub { font-size: 12px; color: var(--muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Chart */
+  .chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 8px 0;
+  }
+  .chart-tooltip {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-alt);
+    font-size: 13px;
+    display: none;
+  }
+  .chart-tooltip.show { display: block; }
+
+  /* List items */
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    margin-left: 6px;
+  }
+
+  /* Stopwatch */
+  .timer-display {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(38px, 10vw, 64px);
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 2px;
+    padding: 24px 10px;
+  }
+  .timer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  /* Countdown */
+  .countdown-big {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    text-align: center;
+    margin: 16px 0;
+  }
+  .cd-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 6px;
+  }
+  .cd-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; color: var(--accent); }
+  .cd-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    max-width: 460px;
+    width: 100%;
+    padding: 20px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<div id="custom-bg"></div>
+<div id="custom-bg-overlay"></div>
+
+<!-- Top Bar -->
+<header>
+  <div class="top-left">
+    <button class="icon-btn" id="menuBtn" title="Menü">☰</button>
+    <span class="brand">YKS Defterim</span>
+  </div>
+  <div class="top-right">
+    <span class="status-pill" id="liveClock">--:--</span>
+    <button class="icon-btn" id="quickThemeBtn" title="Tema Değiştir">◐</button>
+    <button class="icon-btn" id="settingsBtn" title="Tema & Arka Plan">⚙</button>
+  </div>
+</header>
+
+<!-- Side Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-title">
+    <span>Menü</span>
+    <button class="icon-btn" id="closeDrawerBtn">✕</button>
+  </div>
+  <button class="nav-item active" data-view="home">🏠 Çalışma Geçmişi (Ana Sayfa)</button>
+  <button class="nav-item" data-view="tyt">📈 Deneme TYT Geçmişi</button>
+  <button class="nav-item" data-view="ayt">📊 Deneme AYT Geçmişi</button>
+  <button class="nav-item" data-view="notes">📝 Notlar Geçmişi / Defter</button>
+  <button class="nav-item" data-view="saved-notes">🔖 Kayıtlı Notlar</button>
+  <button class="nav-item" data-view="goal">🎯 Hedefim</button>
+  <button class="nav-item" data-view="notifications">🔔 Genel Bildirimler</button>
+</aside>
+
+<main>
+  <!-- HOME VIEW -->
+  <section class="view active" id="view-home">
+    <div class="card quote-card">
+      <div class="quote-text" id="quoteDisplay">“İrade gayretle ölçülür.”</div>
+      <div class="quote-actions">
+        <button class="btn btn-soft btn-sm" id="nextQuoteBtn">↻ Sonraki cümle</button>
+        <button class="btn btn-soft btn-sm" id="manageQuotesBtn">+ Cümlelerini yönet</button>
+      </div>
+    </div>
+
+    <div class="start-banner">
+      <div>
+        <strong>Başla...</strong>
+        <span class="muted">Bugün odaklanmak istediğin çalışmayı seç</span>
+      </div>
+      <button class="btn" onclick="openView('timer')">⏱ Kronometreye Geç</button>
+    </div>
+
+    <div class="modules-grid" id="modulesGrid">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="card">
+      <h3>Son Aktiviteler</h3>
+      <div id="recentActivity" class="muted">Henüz yeni bir kayıt eklemedin. Deneme veya not ekleyerek başlayabilirsin.</div>
+    </div>
+  </section>
+
+  <!-- TYT VIEW -->
+  <section class="view" id="view-tyt">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2>TYT Deneme Analizi</h2>
+        <span class="badge" id="tytCountBadge">0 deneme</span>
+      </div>
+      <div class="chart-wrap" id="tytChart"></div>
+      <div class="chart-tooltip" id="tytTooltip"></div>
+    </div>
+
+    <div class="card">
+      <h3>Yeni TYT Denemesi Ekle</h3>
+      <form id="tytForm">
+        <div class="form-grid">
+          <div><label>Tarih</label><input type="date" id="tytDate" required /></div>
+          <div><label>Yayın / Deneme Adı</label><input type="text" id="tytName" placeholder="Örn: Özdebir" required /></div>
+          <div><label>Net (max 120)</label><input type="number" step="0.25" min="0" max="120" id="tytNet" placeholder="82" required /></div>
+          <div><label>Zorluk</label>
+            <select id="tytDiff">
+              <option value="Kolay">Kolay</option>
+              <option value="Orta" selected>Orta</option>
+              <option value="Zor">Zor</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Eksik Konu / Analiz Notu</label>
+          <input type="text" id="tytNote" placeholder="Örn: Fizik optik, paragraf süresi" />
+        </div>
+        <button class="btn" type="submit">+ Denemeyi Kaydet</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>TYT Deneme Geçmişi</h3>
+      <div id="tytList"></div>
+    </div>
+  </section>
+
+  <!-- AYT VIEW -->
+  <section class="view" id="view-ayt">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2>AYT Deneme Analizi (80 Soru)</h2>
+        <span class="badge" id="aytCountBadge">0 deneme</span>
+      </div>
+      <div class="chart-wrap" id="aytChart"></div>
+      <div class="chart-tooltip" id="aytTooltip"></div>
+    </div>
+
+    <div class="card">
+      <h3>Yeni AYT Denemesi Ekle</h3>
+      <form id="aytForm">
+        <div class="form-grid">
+          <div><label>Tarih</label><input type="date" id="aytDate" required /></div>
+          <div><label>Yayın / Deneme Adı</label><input type="text" id="aytName" placeholder="Örn: Bilgi Sarmal" required /></div>
+          <div><label>Net (max 80)</label><input type="number" step="0.25" min="0" max="80" id="aytNet" placeholder="52" required /></div>
+          <div><label>Zorluk</label>
+            <select id="aytDiff">
+              <option value="Kolay">Kolay</option>
+              <option value="Orta" selected>Orta</option>
+              <option value="Zor">Zor</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Eksik Konu / Analiz Notu</label>
+          <input type="text" id="aytNote" placeholder="Örn: Türev uygulamaları, denge" />
+        </div>
+        <button class="btn" type="submit">+ Denemeyi Kaydet</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>AYT Deneme Geçmişi</h3>
+      <div id="aytList"></div>
+    </div>
+  </section>
+
+  <!-- TIMER VIEW -->
+  <section class="view" id="view-timer">
+    <div class="card">
+      <h2>Kronometre / Sayaç</h2>
+      <div class="timer-display" id="timerDisplay">00:00:00</div>
+      <div class="timer-controls">
+        <button class="btn" id="timerStartPause">Başlat</button>
+        <button class="btn btn-soft" id="timerLap">Tur (T)</button>
+        <button class="btn btn-soft" id="timerReset">Sıfırla</button>
+        <button class="btn btn-soft" id="timerRestart">Tekrar</button>
+      </div>
+      <h3>Turlar</h3>
+      <div id="lapsList" class="muted">Henüz tur kaydedilmedi.</div>
+    </div>
+  </section>
+
+  <!-- YKS COUNTDOWN VIEW -->
+  <section class="view" id="view-countdown">
+    <div class="card">
+      <h2>YKS Kalan Gün Sayısı</h2>
+      <div class="countdown-big">
+        <div class="cd-box"><div class="cd-num" id="cdDays">0</div><div class="cd-lbl">Gün</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdHours">0</div><div class="cd-lbl">Saat</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdMins">0</div><div class="cd-lbl">Dakika</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdSecs">0</div><div class="cd-lbl">Saniye</div></div>
+      </div>
+      <div class="form-grid" style="margin-top:16px;">
+        <div><label>Sınav Tarihi</label><input type="date" id="yksDateInput" /></div>
+        <div><label>Hedef Üniversite / Bölüm</label><input type="text" id="targetUniInput" placeholder="Örn: Boğaziçi / Bilgisayar" /></div>
+        <div><label>Hedef TYT Net</label><input type="number" id="targetTytInput" placeholder="95" /></div>
+        <div><label>Hedef AYT Net</label><input type="number" id="targetAytInput" placeholder="65" /></div>
+      </div>
+      <button class="btn" id="saveGoalBtn">Hedefleri Kaydet</button>
+    </div>
+  </section>
+
+  <!-- NOTES VIEW -->
+  <section class="view" id="view-notes">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h2>Not Defteri</h2>
+        <span class="status-pill" id="miniTimerBadge">⏱ 00:00:00</span>
+      </div>
+      <form id="noteForm">
+        <div style="margin-bottom:10px;">
+          <label>Başlık</label>
+          <input type="text" id="noteTitle" placeholder="Örn: Biyoloji Mitoz Özet" required />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Not</label>
+          <textarea id="noteBody" placeholder="Buraya çalışma notlarını yaz..." required></textarea>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn" type="submit">Notu Kaydet</button>
+          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+            <input type="checkbox" id="notePin" style="width:auto;" /> Kayıtlı Notlara Sabitle
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Tüm Notlar</h3>
+      <div id="allNotesList"></div>
+    </div>
+  </section>
+
+  <!-- SAVED NOTES VIEW -->
+  <section class="view" id="view-saved-notes">
+    <div class="card">
+      <h2>Kayıtlı / Sabitlenmiş Notlar</h2>
+      <div id="savedNotesList"></div>
+    </div>
+  </section>
+
+  <!-- GOAL VIEW -->
+  <section class="view" id="view-goal">
+    <div class="card">
+      <h2>Hedefim & Üniversite Puanları</h2>
+      <div id="goalSummary"></div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-soft" onclick="openView('countdown')">Hedefimi Düzenle</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS VIEW -->
+  <section class="view" id="view-notifications">
+    <div class="card">
+      <h2>Genel Bildirimler</h2>
+      <div id="notifList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- QUOTES MODAL -->
+<div class="modal-backdrop" id="quotesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Kendi Sözlerin</h3>
+      <button class="icon-btn" onclick="closeModal('quotesModal')">✕</button>
+    </div>
+    <form id="addQuoteForm" style="display:flex;gap:8px;margin-bottom:14px;">
+      <input type="text" id="newQuoteInput" placeholder="Yeni motive edici cümle..." required />
+      <button class="btn" type="submit">Ekle</button>
+    </form>
+    <div id="quotesManagerList"></div>
+  </div>
+</div>
+
+<!-- SETTINGS / THEME MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Tema & Görünüm</h3>
+      <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <label>Tema Seç</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+      <button class="btn btn-soft btn-sm" onclick="setTheme('paper')">Kâğıt & Mürekkep</button>
+      <button class="btn btn-soft btn-sm" onclick="setTheme('night')">Gece Kütüphanesi</button>
+      <button class="btn btn-soft btn-sm" onclick="setTheme('pastel')">Pastel & Sakin</button>
+    </div>
+    <label>Yerel Arka Plan Fotoğrafı (Sadece cihazında saklanır)</label>
+    <input type="file" id="bgFileInput" accept="image/*" style="margin-bottom:10px;" />
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div>
+        <label>Bulanıklık: <span id="blurVal">4</span>px</label>
+        <input type="range" id="bgBlur" min="0" max="20" value="4" />
+      </div>
+      <div>
+        <label>Karartma: <span id="dimVal">30</span>%</label>
+        <input type="range" id="bgDim" min="0" max="80" value="30" />
+      </div>
+    </div>
+    <button class="btn btn-danger btn-sm" id="removeBgBtn">Arka Planı Kaldır</button>
+  </div>
+</div>
+
+<!-- ADD MODULE MODAL -->
+<div class="modal-backdrop" id="modulesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Ana Ekran Modülleri</h3>
+      <button class="icon-btn" onclick="closeModal('modulesModal')">✕</button>
+    </div>
+    <p class="muted" style="margin-bottom:12px;">Ana ekranda görmek istediğin kartları seç:</p>
+    <div id="moduleToggles"></div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_STATE = {
+  theme: 'paper',
+  bgImage: null,
+  bgBlur: 4,
+  bgDim: 30,
+  quotes: [
+    'İrade gayretle ölçülür.',
+    'Bugün çalışacağın 1 saat, yarınki pişmanlıktan iyidir.',
+    'Küçük adımlar, büyük netlere dönüşür.'
+  ],
+  quoteIndex: 0,
+  lastQuoteDate: '',
+  modules: { goal: false, uni: false },
+  yksDate: '2027-06-20',
+  targetUni: 'Henüz belirlenmedi',
+  targetTyt: 90,
+  targetAyt: 60,
+  tyt: [
+    { id: 1, date: '2026-01-03', name: 'Başlangıç TYT', net: 68, diff: 'Orta', note: 'İlk analiz denemesi' },
+    { id: 2, date: '2026-03-02', name: 'TYT Bilgi Sarmal', net: 93, diff: 'Orta', note: 'Matematik iyi gitti' },
+    { id: 3, date: '2026-06-22', name: 'TYT Özdebir', net: 82, diff: 'Zor', note: 'Süre yönetimi çalışılmalı' }
+  ],
+  ayt: [
+    { id: 1, date: '2026-04-10', name: 'AYT Örnek Deneme', net: 48, diff: 'Orta', note: 'Türev tekrar edilecek' }
+  ],
+  notes: []
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('yks_defterim_v1');
+    if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+  } catch (e) {}
+  return structuredClone(DEFAULT_STATE);
+}
+function saveState() {
+  try {
+    localStorage.setItem('yks_defterim_v1', JSON.stringify(state));
+  } catch (e) {
+    alert('Tarayıcı hafızası doldu. Daha küçük bir arka plan fotoğrafı seçebilirsin.');
+  }
+}
+
+// Navigation & Drawer
+const drawer = document.getElementById('drawer');
+const drawerBackdrop = document.getElementById('drawerBackdrop');
+document.getElementById('menuBtn').onclick = () => { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); };
+document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+drawerBackdrop.onclick = closeDrawer;
+function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.onclick = () => { openView(btn.dataset.view); closeDrawer(); };
+});
+
+function openView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + name);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  renderAll();
+}
+
+// Live Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('liveClock').textContent =
+    now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Themes & Background
+function applyTheme() {
+  document.body.classList.remove('theme-night', 'theme-pastel');
+  if (state.theme === 'night') document.body.classList.add('theme-night');
+  if (state.theme === 'pastel') document.body.classList.add('theme-pastel');
+
+  const bgEl = document.getElementById('custom-bg');
+  const ovEl = document.getElementById('custom-bg-overlay');
+  if (state.bgImage) {
+    bgEl.style.backgroundImage = `url(${state.bgImage})`;
+    bgEl.style.filter = `blur(${state.bgBlur}px)`;
+    bgEl.style.display = 'block';
+    ovEl.style.background = `rgba(0,0,0,${state.bgDim / 100})`;
+    ovEl.style.display = 'block';
+  } else {
+    bgEl.style.display = 'none';
+    ovEl.style.display = 'none';
+  }
+  document.getElementById('bgBlur').value = state.bgBlur;
+  document.getElementById('blurVal').textContent = state.bgBlur;
+  document.getElementById('bgDim').value = state.bgDim;
+  document.getElementById('dimVal').textContent = state.bgDim;
+}
+function setTheme(t) { state.theme = t; saveState(); applyTheme(); }
+document.getElementById('quickThemeBtn').onclick = () => {
+  const order = ['paper', 'night', 'pastel'];
+  const next = order[(order.indexOf(state.theme) + 1) % order.length];
+  setTheme(next);
+};
+document.getElementById('settingsBtn').onclick = () => openModal('settingsModal');
+
+document.getElementById('bgFileInput').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { state.bgImage = reader.result; saveState(); applyTheme(); };
+  reader.readAsDataURL(file);
+};
+document.getElementById('bgBlur').oninput = (e) => { state.bgBlur = +e.target.value; saveState(); applyTheme(); };
+document.getElementById('bgDim').oninput = (e) => { state.bgDim = +e.target.value; saveState(); applyTheme(); };
+document.getElementById('removeBgBtn').onclick = () => { state.bgImage = null; saveState(); applyTheme(); };
+
+// Quotes
+function renderQuote() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.lastQuoteDate !== today && state.quotes.length > 0) {
+    state.lastQuoteDate = today;
+    state.quoteIndex = (state.quoteIndex + 1) % state.quotes.length;
+    saveState();
+  }
+  const q = state.quotes[state.quoteIndex % Math.max(1, state.quotes.length)] || 'İrade gayretle ölçülür.';
+  document.getElementById('quoteDisplay').textContent = `“${q}”`;
+
+  const list = document.getElementById('quotesManagerList');
+  list.innerHTML = state.quotes.map((text, i) => `
+    <div class="list-item">
+      <span>${text}</span>
+      <button class="btn btn-danger btn-sm" onclick="deleteQuote(${i})">Sil</button>
+    </div>
+  `).join('');
+}
+document.getElementById('nextQuoteBtn').onclick = () => {
+  if (!state.quotes.length) return;
+  state.quoteIndex = (state.quoteIndex + 1) % state.quotes.length;
+  saveState(); renderQuote();
+};
+document.getElementById('manageQuotesBtn').onclick = () => { renderQuote(); openModal('quotesModal'); };
+document.getElementById('addQuoteForm').onsubmit = (e) => {
+  e.preventDefault();
+  const val = document.getElementById('newQuoteInput').value.trim();
+  if (!val) return;
+  state.quotes.push(val);
+  document.getElementById('newQuoteInput').value = '';
+  saveState(); renderQuote();
+};
+window.deleteQuote = (i) => { state.quotes.splice(i, 1); saveState(); renderQuote(); };
+
+// Modals
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Home Modules Grid
+function getDaysLeft() {
+  const diff = new Date(state.yksDate + 'T10:15:00') - new Date();
+  return Math.max(0, Math.floor(diff / 86400000));
+}
+function renderModules() {
+  const lastTyt = state.tyt[state.tyt.length - 1];
+  const lastAyt = state.ayt[state.ayt.length - 1];
+  let html = `
+    <div class="mod-tile" onclick="openView('tyt')">
+      <div class="mod-circle">TYT</div>
+      <div class="mod-title">TYT Deneme</div>
+      <div class="mod-sub">${lastTyt ? lastTyt.net + ' Net' : 'Kayıt yok'}</div>
+    </div>
+    <div class="mod-tile" onclick="openView('ayt')">
+      <div class="mod-circle">AYT</div>
+      <div class="mod-title">AYT Deneme</div>
+      <div class="mod-sub">${lastAyt ? lastAyt.net + ' Net' : 'Kayıt yok'}</div>
+    </div>
+    <div class="mod-tile" onclick="openView('timer')">
+      <div class="mod-circle">⏱</div>
+      <div class="mod-title">Kronometre</div>
+      <div class="mod-sub" id="homeTimerSub">${formatMs(elapsedMs)}</div>
+    </div>
+    <div class="mod-tile" onclick="openView('countdown')">
+      <div class="mod-circle">📅</div>
+      <div class="mod-title">YKS Kalan</div>
+      <div class="mod-sub">${getDaysLeft()} gün</div>
+    </div>
+  `;
+  if (state.modules.goal) {
+    html += `
+      <div class="mod-tile" onclick="openView('goal')">
+        <div class="mod-circle">🎯</div>
+        <div class="mod-title">Hedefim</div>
+        <div class="mod-sub">${state.targetTyt}/${state.targetAyt} net</div>
+      </div>`;
+  }
+  if (state.modules.uni) {
+    html += `
+      <div class="mod-tile" onclick="openView('goal')">
+        <div class="mod-circle">🏛</div>
+        <div class="mod-title">Üniversite</div>
+        <div class="mod-sub">${state.targetUni}</div>
+      </div>`;
+  }
+  html += `
+    <div class="mod-tile" onclick="openModulesModal()" style="border-style:dashed;">
+      <div class="mod-circle">＋</div>
+      <div class="mod-title">Modül Ekle</div>
+      <div class="mod-sub">Özelleştir</div>
+    </div>`;
+  document.getElementById('modulesGrid').innerHTML = html;
+}
+window.openModulesModal = () => {
+  document.getElementById('moduleToggles').innerHTML = `
+    <label class="list-item" style="cursor:pointer;">
+      <span>🎯 Hedefim Kartı</span>
+      <input type="checkbox" style="width:auto;" ${state.modules.goal ? 'checked' : ''} onchange="toggleMod('goal', this.checked)" />
+    </label>
+    <label class="list-item" style="cursor:pointer;">
+      <span>🏛 Üniversite Puanları Kartı</span>
+      <input type="checkbox" style="width:auto;" ${state.modules.uni ? 'checked' : ''} onchange="toggleMod('uni', this.checked)" />
+    </label>
+  `;
+  openModal('modulesModal');
+};
+window.toggleMod = (k, v) => { state.modules[k] = v; saveState(); renderModules(); };
+
+// SVG Line Chart Renderer
+function renderChart(containerId, tooltipId, data, maxVal, isAyt) {
+  const el = document.getElementById(containerId);
+  const tip = document.getElementById(tooltipId);
+  if (!data.length) { el.innerHTML = '<div class="muted">Grafik için en az bir deneme ekle.</div>'; tip.classList.remove('show'); return; }
+  const sorted = [...data].sort((a, b) => a.date.localeCompare(b.date));
+  const w = Math.max(320, sorted.length * 70);
+  const h = 190;
+  const padX = 34, padY = 24;
+  const stepX = sorted.length > 1 ? (w - padX * 2) / (sorted.length - 1) : 0;
+
+  const pts = sorted.map((d, i) => {
+    const x = sorted.length > 1 ? padX + i * stepX : w / 2;
+    const y = h - padY - (Math.min(maxVal, d.net) / maxVal) * (h - padY * 2);
+    return { x, y, d };
+  });
+  const polyline = pts.map(p => `${p.x},${p.y}`).join(' ');
+
+  el.innerHTML = `
+    <svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block;min-width:${Math.min(w, 500)}px;">
+      <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="currentColor" stroke-opacity="0.2" />
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${polyline}" />
+      ${pts.map((p, idx) => `
+        <g style="cursor:pointer;" onclick="showPointTip('${tooltipId}', '${p.d.name.replace(/'/g, '')}', '${p.d.date}', ${p.d.net}, '${p.d.diff}', '${(p.d.note || '').replace(/'/g, '')}', ${isAyt})">
+          <circle cx="${p.x}" cy="${p.y}" r="5.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" />
+          <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="11" fill="var(--text)" font-family="var(--font-mono)">${p.d.net}</text>
+          <text x="${p.x}" y="${h - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${p.d.date.slice(5)}</text>
+        </g>
+      `).join('')}
+    </svg>`;
+}
+window.showPointTip = (tipId, name, date, net, diff, note, isAyt) => {
+  const tip = document.getElementById(tipId);
+  const pct = isAyt ? ` (%${Math.round((net / 80) * 100)})` : '';
+  tip.innerHTML = `<strong>${name}</strong> — <span class="mono">${net} Net${pct}</span> · ${date} · Zorluk: <b>${diff}</b>${note ? '<br>Not: ' + note : ''}`;
+  tip.classList.add('show');
+};
+
+// TYT & AYT Forms & Lists
+document.getElementById('tytForm').onsubmit = (e) => {
+  e.preventDefault();
+  state.tyt.push({
+    id: Date.now(),
+    date: document.getElementById('tytDate').value,
+    name: document.getElementById('tytName').value.trim(),
+    net: parseFloat(document.getElementById('tytNet').value),
+    diff: document.getElementById('tytDiff').value,
+    note: document.getElementById('tytNote').value.trim()
+  });
+  e.target.reset(); saveState(); renderAll();
+};
+document.getElementById('aytForm').onsubmit = (e) => {
+  e.preventDefault();
+  state.ayt.push({
+    id: Date.now(),
+    date: document.getElementById('aytDate').value,
+    name: document.getElementById('aytName').value.trim(),
+    net: parseFloat(document.getElementById('aytNet').value),
+    diff: document.getElementById('aytDiff').value,
+    note: document.getElementById('aytNote').value.trim()
+  });
+  e.target.reset(); saveState(); renderAll();
+};
+window.deleteExam = (type, id) => {
+  state[type] = state[type].filter(x => x.id !== id);
+  saveState(); renderAll();
+};
+
+function renderExams() {
+  document.getElementById('tytCountBadge').textContent = state.tyt.length + ' deneme';
+  renderChart('tytChart', 'tytTooltip', state.tyt, 120, false);
+  const tytSorted = [...state.tyt].sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById('tytList').innerHTML = tytSorted.map(x => `
+    <div class="list-item">
+      <div>
+        <strong>${x.name}</strong> <span class="badge">${x.diff}</span><br>
+        <span class="muted">${x.date}${x.note ? ' · ' + x.note : ''}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="mono" style="font-weight:700;">${x.net} Net</span>
+        <button class="btn btn-soft btn-sm" onclick="deleteExam('tyt', ${x.id})">✕</button>
+      </div>
+    </div>
+  `).join('') || '<div class="muted">Henüz TYT denemesi yok.</div>';
+
+  document.getElementById('aytCountBadge').textContent = state.ayt.length + ' deneme';
+  renderChart('aytChart', 'aytTooltip', state.ayt, 80, true);
+  const aytSorted = [...state.ayt].sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById('aytList').innerHTML = aytSorted.map(x => `
+    <div class="list-item">
+      <div>
+        <strong>${x.name}</strong> <span class="badge">%${Math.round((x.net / 80) * 100)}</span> <span class="badge">${x.diff}</span><br>
+        <span class="muted">${x.date}${x.note ? ' · ' + x.note : ''}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="mono" style="font-weight:700;">${x.net} Net</span>
+        <button class="btn btn-soft btn-sm" onclick="deleteExam('ayt', ${x.id})">✕</button>
+      </div>
+    </div>
+  `).join('') || '<div class="muted">Henüz AYT denemesi yok.</div>';
+}
+
+// Stopwatch
+let timerInterval = null, startTime = 0, elapsedMs = 0, laps = [];
+function formatMs(ms) {
+  const totalSec = Math.floor(ms / 1000);
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+function updateTimerDisplays() {
+  const str = formatMs(elapsedMs);
+  document.getElementById('timerDisplay').textContent = str;
+  document.getElementById('miniTimerBadge').textContent = '⏱ ' + str;
+  const sub = document.getElementById('homeTimerSub');
+  if (sub) sub.textContent = str;
+}
+document.getElementById('timerStartPause').onclick = function() {
+  if (timerInterval) {
+    clearInterval(timerInterval); timerInterval = null;
+    this.textContent = 'Başlat';
+  } else {
+    startTime = Date.now() - elapsedMs;
+    timerInterval = setInterval(() => { elapsedMs = Date.now() - startTime; updateTimerDisplays(); }, 250);
+    this.textContent = 'Durdur';
+  }
+};
+document.getElementById('timerReset').onclick = () => {
+  clearInterval(timerInterval); timerInterval = null; elapsedMs = 0; laps = [];
+  document.getElementById('timerStartPause').textContent = 'Başlat';
+  updateTimerDisplays(); renderLaps();
+};
+document.getElementById('timerRestart').onclick = () => {
+  elapsedMs = 0; startTime = Date.now();
+  if (!timerInterval) {
+    timerInterval = setInterval(() => { elapsedMs = Date.now() - startTime; updateTimerDisplays(); }, 250);
+    document.getElementById('timerStartPause').textContent = 'Durdur';
+  }
+  updateTimerDisplays();
+};
+document.getElementById('timerLap').onclick = () => {
+  if (elapsedMs === 0) return;
+  laps.unshift(formatMs(elapsedMs)); renderLaps();
+};
+function renderLaps() {
+  document.getElementById('lapsList').innerHTML = laps.length
+    ? laps.map((l, i) => `<div class="list-item"><span>Tur ${laps.length - i}</span><span class="mono">${l}</span></div>`).join('')
+    : 'Henüz tur kaydedilmedi.';
+}
+
+// Countdown & Goals
+function updateCountdown() {
+  const diff = Math.max(0, new Date(state.yksDate + 'T10:15:00') - new Date());
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cdDays').textContent = d;
+  document.getElementById('cdHours').textContent = h;
+  document.getElementById('cdMins').textContent = m;
+  document.getElementById('cdSecs').textContent = s;
+}
+setInterval(updateCountdown, 1000);
+
+document.getElementById('saveGoalBtn').onclick = () => {
+  state.yksDate = document.getElementById('yksDateInput').value || state.yksDate;
+  state.targetUni = document.getElementById('targetUniInput').value.trim() || 'Belirlenmedi';
+  state.targetTyt = +document.getElementById('targetTytInput').value || 0;
+  state.targetAyt = +document.getElementById('targetAytInput').value || 0;
+  saveState(); renderAll(); alert('Hedeflerin kaydedildi!');
+};
+
+// Notes
+document.getElementById('noteForm').onsubmit = (e) => {
+  e.preventDefault();
+  state.notes.unshift({
+    id: Date.now(),
+    date: new Date().toISOString().slice(0, 10),
+    title: document.getElementById('noteTitle').value.trim(),
+    body: document.getElementById('noteBody').value.trim(),
+    pinned: document.getElementById('notePin').checked
+  });
+  e.target.reset(); saveState(); renderNotes();
+};
+window.togglePin = (id) => {
+  const n = state.notes.find(x => x.id === id);
+  if (n) n.pinned = !n.pinned;
+  saveState(); renderNotes();
+};
+window.deleteNote = (id) => {
+  state.notes = state.notes.filter(x => x.id !== id);
+  saveState(); renderNotes();
+};
+function renderNotes() {
+  const renderList = (arr) => arr.map(n => `
+    <div class="list-item" style="align-items:flex-start;">
+      <div style="flex:1;">
+        <strong>${n.title}</strong> ${n.pinned ? '<span class="badge">Sabit</span>' : ''}<br>
+        <div class="muted" style="margin-top:4px;white-space:pre-wrap;">${n.body}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-soft btn-sm" onclick="togglePin(${n.id})">${n.pinned ? '★' : '☆'}</button>
+        <button class="btn btn-soft btn-sm" onclick="deleteNote(${n.id})">✕</button>
+      </div>
+    </div>
+  `).join('') || '<div class="muted">Not bulunmuyor.</div>';
+
+  document.getElementById('allNotesList').innerHTML = renderList(state.notes);
+  document.getElementById('savedNotesList').innerHTML = renderList(state.notes.filter(n => n.pinned));
+}
+
+function renderGoalAndNotifs() {
+  document.getElementById('yksDateInput').value = state.yksDate;
+  document.getElementById('targetUniInput').value = state.targetUni;
+  document.getElementById('targetTytInput').value = state.targetTyt;
+  document.getElementById('targetAytInput').value = state.targetAyt;
+
+  document.getElementById('goalSummary').innerHTML = `
+    <div class="list-item"><span>Hedef Üniversite</span><strong>${state.targetUni}</strong></div>
+    <div class="list-item"><span>Hedef TYT Net</span><strong class="mono">${state.targetTyt}</strong></div>
+    <div class="list-item"><span>Hedef AYT Net</span><strong class="mono">${state.targetAyt}</strong></div>
+    <div class="list-item"><span>Kalan Gün</span><strong class="mono">${getDaysLeft()} gün</strong></div>
+  `;
+
+  document.getElementById('notifList').innerHTML = `
+    <div class="list-item"><span>YKS'ye <b>${getDaysLeft()} gün</b> kaldı. Düzenli deneme analizini unutma!</span></div>
+    <div class="list-item"><span>Toplam <b>${state.tyt.length} TYT</b> ve <b>${state.ayt.length} AYT</b> denemen kayıtlı.</span></div>
+  `;
+
+  const recent = [
+    ...state.tyt.slice(-2).map(x => `TYT: ${x.name} (${x.net} net)`),
+    ...state.ayt.slice(-2).map(x => `AYT: ${x.name} (${x.net} net)`)
+  ];
+  document.getElementById('recentActivity').innerHTML = recent.length
+    ? recent.map(r => `<div class="list-item"><span>${r}</span></div>`).join('')
+    : 'Henüz aktivite yok.';
+}
+
+function renderAll() {
+  applyTheme();
+  renderQuote();
+  renderModules();
+  renderExams();
+  renderNotes();
+  renderGoalAndNotifs();
+  updateCountdown();
+  updateTimerDisplays();
+}
+renderAll();
+</script>
+</body>
+</html>

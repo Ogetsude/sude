@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flip Desk — Desenli Kronometre</title>
+<style>
+  :root {
+    --bg-color: #111111;
+    --bg-pattern: none;
+    --bg-size: auto;
+    --card-bg: #1e1e1e;
+    --card-text: #f0f0f0;
+    --card-line: #0a0a0a;
+    --card-shadow: rgba(0, 0, 0, 0.55);
+    --accent: #f0f0f0;
+    --ui-bg: rgba(25, 25, 25, 0.78);
+    --ui-border: rgba(255, 255, 255, 0.14);
+    --ui-text: #eaeaea;
+    --label-color: rgba(255, 255, 255, 0.45);
+  }
+
+  /* 1. Koyu Izgara (Grid) */
+  body[data-theme="grid-dark"] {
+    --bg-color: #121212;
+    --bg-pattern:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    --bg-size: 36px 36px;
+    --card-bg: #1d1d1d;
+    --card-text: #f5f5f5;
+    --card-line: #0b0b0b;
+    --accent: #7dd3fc;
+  }
+
+  /* 2. Noktalı Kağıt (Dot Matrix - Açık) */
+  body[data-theme="dots-light"] {
+    --bg-color: #f4f1ea;
+    --bg-pattern: radial-gradient(#cfc8b8 1.5px, transparent 1.5px);
+    --bg-size: 24px 24px;
+    --card-bg: #232323;
+    --card-text: #f4f1ea;
+    --card-line: #111111;
+    --card-shadow: rgba(0, 0, 0, 0.2);
+    --ui-bg: rgba(255, 255, 255, 0.85);
+    --ui-border: rgba(0, 0, 0, 0.12);
+    --ui-text: #222222;
+    --label-color: rgba(0, 0, 0, 0.5);
+    --accent: #222222;
+  }
+
+  /* 3. Çapraz Çizgili (Diagonal Stripes) */
+  body[data-theme="stripes"] {
+    --bg-color: #161822;
+    --bg-pattern: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.03),
+      rgba(255, 255, 255, 0.03) 12px,
+      transparent 12px,
+      transparent 24px
+    );
+    --bg-size: auto;
+    --card-bg: #222636;
+    --card-text: #eef2ff;
+    --card-line: #10121a;
+    --accent: #a5b4fc;
+  }
+
+  /* 4. Defter / Çizgili (Notebook) */
+  body[data-theme="notebook"] {
+    --bg-color: #faf6ed;
+    --bg-pattern:
+      linear-gradient(90deg, transparent 79px, rgba(229, 115, 115, 0.4) 79px, rgba(229, 115, 115, 0.4) 81px, transparent 81px),
+      linear-gradient(#e4dccb 1px, transparent 1px);
+    --bg-size: 100% 34px;
+    --card-bg: #2c2825;
+    --card-text: #faf6ed;
+    --card-line: #181614;
+    --card-shadow: rgba(0, 0, 0, 0.18);
+    --ui-bg: rgba(250, 246, 237, 0.9);
+    --ui-border: rgba(44, 40, 37, 0.15);
+    --ui-text: #2c2825;
+    --label-color: rgba(44, 40, 37, 0.55);
+    --accent: #c2410c;
+  }
+
+  /* 5. Dalga / Retro Geometri (Zigzag) */
+  body[data-theme="retro-wave"] {
+    --bg-color: #0f2027;
+    --bg-pattern:
+      radial-gradient(circle at 100% 50%, transparent 20%, rgba(255,255,255,0.04) 21%, rgba(255,255,255,0.04) 34%, transparent 35%, transparent),
+      radial-gradient(circle at 0% 50%, transparent 20%, rgba(255,255,255,0.04) 21%, rgba(255,255,255,0.04) 34%, transparent 35%, transparent);
+    --bg-size: 64px 64px;
+    --card-bg: #18303b;
+    --card-text: #e0f2f1;
+    --card-line: #0a171c;
+    --accent: #4dd0e1;
+  }
+
+  /* 6. Satranç Dokusu (Subtle Checker) */
+  body[data-theme="chess"] {
+    --bg-color: #181818;
+    --bg-pattern: conic-gradient(
+      rgba(255, 255, 255, 0.045) 90deg,
+      transparent 90deg 180deg,
+      rgba(255, 255, 255, 0.045) 180deg 270deg,
+      transparent 270deg
+    );
+    --bg-size: 60px 60px;
+    --card-bg: #242424;
+    --card-text: #f3ead8;
+    --card-line: #0e0e0e;
+    --accent: #d4af37;
+  }
+
+  /* 7. Orman / Toprak Doku (Organic Polka) */
+  body[data-theme="forest"] {
+    --bg-color: #14211b;
+    --bg-pattern:
+      radial-gradient(rgba(167, 243, 208, 0.07) 2px, transparent 2px),
+      radial-gradient(rgba(167, 243, 208, 0.04) 2px, transparent 2px);
+    --bg-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    --card-bg: #1e3128;
+    --card-text: #ecfdf5;
+    --card-line: #0d1712;
+    --accent: #6ee7b7;
+  }
+
+  /* 8. Pastel Ekose (Plaid) */
+  body[data-theme="plaid"] {
+    --bg-color: #f3e8ee;
+    --bg-pattern:
+      repeating-linear-gradient(90deg, rgba(168, 120, 145, 0.12) 0px, rgba(168, 120, 145, 0.12) 20px, transparent 20px, transparent 60px),
+      repeating-linear-gradient(0deg, rgba(168, 120, 145, 0.12) 0px, rgba(168, 120, 145, 0.12) 20px, transparent 20px, transparent 60px);
+    --bg-size: auto;
+    --card-bg: #3b2a34;
+    --card-text: #fdf2f8;
+    --card-line: #21161d;
+    --card-shadow: rgba(59, 42, 52, 0.25);
+    --ui-bg: rgba(255, 255, 255, 0.82);
+    --ui-border: rgba(59, 42, 52, 0.16);
+    --ui-text: #3b2a34;
+    --label-color: rgba(59, 42, 52, 0.6);
+    --accent: #831843;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-color);
+    background-image: var(--bg-pattern);
+    background-size: var(--bg-size);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ui-text);
+    transition: background-color 0

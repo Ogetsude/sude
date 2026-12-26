@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Flip Desk — Desenli &amp; Görsel Temalı Kronometre</title>
+<style>
+  :root {
+    --bg-color: #111111;
+    --bg-pattern: none;
+    --bg-image: none;
+    --bg-size: cover;
+    --bg-position: center;
+    --bg-repeat: no-repeat;
+    --overlay: rgba(0, 0, 0, 0.25);
+    --card-bg: rgba(24, 24, 24, 0.88);
+    --card-text: #f5f5f5;
+    --card-line: #0a0a0a;
+    --card-shadow: rgba(0, 0, 0, 0.55);
+    --accent: #7dd3fc;
+    --ui-bg: rgba(22, 22, 22, 0.82);
+    --ui-border: rgba(255, 255, 255, 0.16);
+    --ui-text: #f2f2f2;
+    --label-color: rgba(255, 255, 255, 0.78);
+    --clock-scale: 1;
+  }
+
+  /* Mevcut Desenler */
+  body[data-theme="grid-dark"] {
+    --bg-color: #121212;
+    --bg-pattern: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    --bg-size: 36px 36px;
+    --bg-repeat: repeat;
+    --overlay: transparent;
+  }
+  body[data-theme="dots-light"] {
+    --bg-color: #f4f1ea;
+    --bg-pattern: radial-gradient(#cfc8b8 1.5px, transparent 1.5px);
+    --bg-size: 24px 24px;
+    --bg-repeat: repeat;
+    --overlay: transparent;
+    --card-bg: rgba(35, 35, 35, 0.92);
+    --ui-bg: rgba(255, 255, 255, 0.88);
+    --ui-border: rgba(0, 0, 0, 0.14);
+    --ui-text: #222;
+    --label-color: rgba(0, 0, 0, 0.65);
+  }
+
+  /* Görsel Temalar */
+  body[data-theme="bulut-kir"] { --bg-color: #263b3d; --bg-image: url("wallpapers/bulut-kir.jpg"); --overlay: rgba(14, 24, 26, 0.35); --card-bg: rgba(22, 36, 38, 0.8); --accent: #a7f3d0; }
+  body[data-theme="piksel-gece"] { --bg-color: #162436; --bg-image: url("wallpapers/piksel-gece.jpg"); --overlay: rgba(10, 18, 30, 0.32); --card-bg: rgba(20, 32, 50, 0.82); --accent: #93c5fd; }
+  body[data-theme="kopekbaligi"] { --bg-color: #0d3b46; --bg-image: url("wallpapers/kopekbaligi.jpg"); --overlay: rgba(6, 26, 34, 0.3); --card-bg: rgba(11, 44, 54, 0.8); --accent: #5eead4; }
+  body[data-theme="gun-batimi-deniz"] { --bg-color: #2c3545; --bg-image: url("wallpapers/gun-batimi-deniz.jpg"); --overlay: rgba(20, 24, 34, 0.28); --card-bg: rgba(34, 38, 50, 0.78); --accent: #fdba74; }
+  body[data-theme="vadi-bulut"] { --bg-color: #2b3b2e; --bg-image: url("wallpapers/vadi-bulut.jpg"); --overlay: rgba(16, 24, 18, 0.28); --card-bg: rgba(28, 38, 30, 0.8); --accent: #fde68a; }
+  body[data-theme="beyaz-laleler"] { --bg-color: #4a5748; --bg-image: url("wallpapers/beyaz-laleler.jpg"); --overlay: rgba(35, 44, 34, 0.25); --card-bg: rgba(46, 56, 45, 0.8); --accent: #ecfdf5; }
+  body[data-theme="nehir-tablo"] { --bg-color: #263238; --bg-image: url("wallpapers/nehir-tablo.jpg"); --overlay: rgba(16, 22, 26, 0.32); --card-bg: rgba(33, 41, 44, 0.82); --accent: #fcd34d; }
+  body[data-theme="kuslu-aksam"] { --bg-color: #3a2a22; --bg-image: url("wallpapers/kuslu-aksam.jpg"); --overlay: rgba(24, 16, 12, 0.32); --card-bg: rgba(43, 31, 25, 0.82); --accent: #fb923c; }
+  body[data-theme="kemerli-deniz"] { --bg-color: #2c383d; --bg-image: url("wallpapers/kemerli-deniz.jpg"); --overlay: rgba(16, 22, 26, 0.28); --card-bg: rgba(36, 43, 47, 0.8); --accent: #7dd3fc; }
+  body[data-theme="isik-cayir"] { --bg-color: #273324; --bg-image: url("wallpapers/isik-cayir.jpg"); --overlay: rgba(16, 24, 15, 0.28); --card-bg: rgba(32, 42, 30, 0.8); --accent: #bef264; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-color);
+    background-image: var(--bg-image), var(--bg-pattern);
+    background-size: var(--bg-size);
+    background-position: var(--bg-position);
+    background-repeat: var(--bg-repeat);
+    color: var(--ui-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    position: relative;
+    touch-action: none;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .top-bar, .clock-stage, .status-pill, .controls, .laps-box, .bottom-actions, .panel {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Üst Mod Çubuğu */
+  .top-bar {
+    position: fixed;
+    top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    padding: 5px;
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+    max-width: 94vw;
+  }
+
+  .mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--ui-text);
+    opacity: 0.72;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-btn.active { background: var(--card-bg); color: var(--card-text); opacity: 1; }
+
+  /* Durum / Pomodoro Etiketi */
+  .status-pill {
+    margin-bottom: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    display: none;
+  }
+  .status-pill.show { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* Büyük Saat Alanı + Çift Parmak Zoom */
+  .clock-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: scale(var(--clock-scale));
+    transform-origin: center center;
+    transition: transform 0.08s ease-out;
+  }
+
+  .clock-wrapper {
+    display: flex;
+    gap: clamp(10px, 2vw, 28px);
+    padding: 10px;
+  }
+
+  .unit-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .flip-card {
+    position: relative;
+    width: clamp(104px, 27vw, 310px);
+    height: clamp(128px, 31vw, 330px);
+    background: var(--card-bg);
+    color: var(--card-text);
+    border-radius: clamp(14px, 2.2vw, 26px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(60px, 16.5vw, 215px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    box-shadow: 0 20px 46px var(--card-shadow);
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+  }
+
+  .flip-card::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 3px;
+    background: var(--card-line);
+    transform: translateY(-50%);
+  }
+
+  .unit-label {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--label-color);
+  }
+
+  /* Ekstra Ayar Satırı (Zamanlayıcı / Pomodoro) */
+  .mode-settings {
+    margin-top: 16px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    padding: 8px 12px;
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 2;
+  }
+  .mode-settings.show { display: flex; flex-wrap: wrap; justify-content: center; }
+  .mode-settings input {
+    width: 58px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: rgba(255,255,255,0.1);
+    color: var(--ui-text);
+    font-weight: 700;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  /* Kontroller */
+  .controls {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+    padding: 12px 22px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+  .ctrl-btn.primary { background: var(--card-bg); color: var(--card-text); min-width: 118px; }
+
+  /* Tur (Lap) Listesi */
+  .laps-box {
+    margin-top: 14px;
+    width: min(360px, 90vw);
+    max-height: 115px;
+    overflow-y: auto;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    padding: 8px 12px;
+    backdrop-filter: blur(10px);
+    display: none;
+    touch-action: pan-y;
+  }
+  .laps-box.show { display: block; }
+  .lap-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-variant-numeric: tabular-nums;
+  }
+  .lap-row:last-child { border-bottom: none; }
+
+  /* Alt Sağ Aksiyonlar */
+  .bottom-actions {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .icon-btn {
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Açılır Paneller (Temalar & İstatistikler) */
+  .panel {
+    position: fixed;
+    bottom: 70px;
+    right: 18px;
+    width: min(330px, calc(100vw - 36px));
+    max-height: 62vh;
+    overflow-y: auto;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    border-radius: 18px;
+    padding: 14px;
+    backdrop-filter: blur(14px);
+    display: none;
+    touch-action: pan-y;
+  }
+  .panel.open { display: block; }
+  .panel h3 { font-size: 12px; opacity: 0.78; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .theme-item {
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(128,128,128,0.12);
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .theme-item.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+    background-size: cover; background-position: center;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .stats-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-card strong { display: block; font-size: 18px; margin-top: 4px; color: var(--accent); }
+  .week-bars { display: flex; align-items: flex-end; justify-content: space-between; height: 95px; gap: 6px; padding-top: 8px; }
+  .day-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; height: 100%; justify-content: flex-end; }
+  .bar-fill { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 4px; opacity: 0.9; }
+</style>
+</head>
+<body data-theme="piksel-gece">
+
+  <div class="top-bar">
+    <button class="mode-btn active" data-mode="stopwatch">Kronometre</button>
+    <button class="mode-btn" data-mode="pomodoro">Pomodoro</button>
+    <button class="mode-btn" data-mode="timer">Zamanlayıcı</button>
+    <button class="mode-btn" data-mode="clock">Saat</button>
+  </div>
+
+  <div class="status-pill" id="statusPill">🍅 Odak • Tur 1</div>
+
+  <div class="clock-stage" id="clockStage">
+    <div class="clock-wrapper">
+      <div class="unit-group"><div class="flip-card" id="card1">00</div><div class="unit-label">Saat</div></div>
+      <div class="unit-group"><div class="flip-card" id="card2">00</div><div class="unit-label">Dakika</div></div>
+      <div class="unit-group"><div class="flip-card" id="card3">00</div><div class="unit-label">Saniye</div></div>
+    </div>
+  </div>
+
+  <!-- Zamanlayıcı Ayarları -->
+  <div class="mode-settings" id="timerSettings">
+    <span>Süre:</span>
+    <input type="number" id="timerMinInput" min="0" max="999" value="15"> dk
+    <input type="number" id="timerSecInput" min="0" max="59" value="0"> sn
+    <button class="ctrl-btn" id="applyTimerBtn" style="padding:6px 12px; font-size:12px;">Ayarla</button>
+  </div>
+
+  <!-- Pomodoro Ayarları -->
+  <div class="mode-settings" id="pomoSettings">
+    <span>Odak:</span>
+    <input type="number" id="pomoWorkInput" min="1" max="120" value="25"> dk
+    <span>Mola:</span>
+    <input type="number" id="pomoBreakInput" min="1" max="60" value="5"> dk
+    <button class="ctrl-btn" id="applyPomoBtn" style="padding:6px 12px; font-size:12px;">Uygula</button>
+  </div>
+
+  <div class="controls" id="controls">
+    <button class="ctrl-btn primary" id="startStopBtn">Başlat</button>
+    <button class="ctrl-btn" id="lapBtn">Tur</button>
+    <button class="ctrl-btn" id="resetBtn">Sıfırla</button>
+  </div>
+
+  <div class="laps-box" id="lapsBox"></div>
+
+  <div class="bottom-actions">
+    <button class="icon-btn" id="statsToggleBtn">📊 Süreler</button>
+    <button class="icon-btn" id="themeToggleBtn">🎨 Temalar</button>
+    <button class="icon-btn" id="fullscreenBtn">⛶ Tam Ekran</button>
+  </div>
+
+  <!-- Tema Paneli -->
+  <div class="panel" id="themePanel">
+    <h3>Görsel &amp; Desen Temaları</h3>
+    <div class="theme-grid">
+      <button class="theme-item active" data-set-theme="piksel-gece"><span class="swatch" style="background-image:url('wallpapers/piksel-gece.jpg')"></span>Piksel Gece</button>
+      <button class="theme-item" data-set-theme="bulut-kir"><span class="swatch" style="background-image:url('wallpapers/bulut-kir.jpg')"></span>Bulutlu Kır</button>
+      <button class="theme-item" data-set-theme="kopekbaligi"><span class="swatch" style="background-image:url('wallpapers/kopekbaligi.jpg')"></span>Okyanus</button>
+      <button class="theme-item" data-set-theme="gun-batimi-deniz"><span class="swatch" style="background-image:url('wallpapers/gun-batimi-deniz.jpg')"></span>Gün Batımı</button>
+      <button class="theme-item" data-set-theme="vadi-bulut"><span class="swatch" style="background-image:url('wallpapers/vadi-bulut.jpg')"></span>Vadi Bulutu</button>
+      <button class="theme-item" data-set-theme="beyaz-laleler"><span class="swatch" style="background-image:url('wallpapers/beyaz-laleler.jpg')"></span>Beyaz Laleler</button>
+      <button class="theme-item" data-set-theme="nehir-tablo"><span class="swatch" style="background-image:url('wallpapers/nehir-tablo.jpg')"></span>Nehir Tablo</button>
+      <button class="theme-item" data-set-theme="kuslu-aksam"><span class="swatch" style="background-image:url('wallpapers/kuslu-aksam.jpg')"></span>Kuşlu Akşam</button>
+      <button class="theme-item" data-set-theme="kemerli-deniz"><span class="swatch" style="background-image:url('wallpapers/kemerli-deniz.jpg')"></span>Kemerli Deniz</button>
+      <button class="theme-item" data-set-theme="isik-cayir"><span class="swatch" style="background-image:url('wallpapers/isik-cayir.jpg')"></span>Işık Çayırı</button>
+      <button class="theme-item" data-set-theme="grid-dark"><span class="swatch" style="background:#121212"></span>Koyu Izgara</button>
+      <button class="theme-item" data-set-theme="dots-light"><span class="swatch" style="background:#f4f1ea"></span>Noktalı</button>
+    </div>
+  </div>
+
+  <!-- İstatistik Paneli -->
+  <div class="panel" id="statsPanel">
+    <h3>Günlük &amp; Haftalık Kullanım</h3>
+    <div class="stats-cards">
+      <div class="stat-card">Bugün<strong id="todayTotal">0 dk</strong></div>
+      <div class="stat-card">Bu Hafta<strong id="weekTotal">0 dk</strong></div>
+    </div>
+    <div class="week-bars" id="weekBars"></div>
+  </div>
+
+<script>
+  let mode = "stopwatch"; // stopwatch | pomodoro | timer | clock
+  let running = false;
+  let lastTick = 0;
+
+  // Kronometre
+  let swElapsedMs = 0;
+  let laps = [];
+
+  // Zamanlayıcı
+  let timerRemainMs = 15 * 60 * 1000;
+
+  // Pomodoro
+  let pomoWorkMin = 25;
+  let pomoBreakMin = 5;
+  let pomoPhase = "work"; // work | break
+  let pomoRound = 1;
+  let pomoRemainMs = pomoWorkMin * 60 * 1000;
+
+  // Elemanlar
+  const card1 = document.getElementById("card1"), card2 = document.getElementById("card2"), card3 = document.getElementById("card3");
+  const statusPill = document.getElementById("statusPill");
+  const controls = document.getElementById("controls");
+  const startStopBtn = document.getElementById("startStopBtn");
+  const lapBtn = document.getElementById("lapBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const lapsBox = document.getElementById("lapsBox");
+  const timerSettings = document.getElementById("timerSettings");
+  const pomoSettings = document.getElementById("pomoSettings");
+  const themePanel = document.getElementById("themePanel");
+  const statsPanel = document.getElementById("statsPanel");
+
+  const pad = (n) => String(n).padStart(2, "0");
+
+  // --- Kullanım İstatistikleri (localStorage) ---
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem("flipdesk-stats") || "{}"); }
+    catch { return {}; }
+  }
+  function addUsageMs(ms) {
+    if (ms <= 0) return;
+    const stats = loadStats();
+    const key = getTodayKey();
+    stats[key] = (stats[key] || 0) + ms;
+    localStorage.setItem("flipdesk-stats", JSON.stringify(stats));
+  }
+  function fmtDur(ms) {
+    const totalMin = Math.floor(ms / 60000);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return h > 0 ? `${h}s ${m}dk` : `${m} dk`;
+  }
+  function renderStats() {
+    const stats = loadStats();
+    const todayKey = getTodayKey();
+    document.getElementById("todayTotal").textContent = fmtDur(stats[todayKey] || 0);
+
+    const dayNames = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+    const days = [];
+    let weekMs = 0;
+    let maxMs = 60000;
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const val = stats[k] || 0;
+      weekMs += val;
+      if (val > maxMs) maxMs = val;
+      days.push({ label: dayNames[d.getDay()], val });
+    }
+    document.getElementById("weekTotal").textContent = fmtDur(weekMs);
+    document.getElementById("weekBars").innerHTML = days.map(d => {
+      const pct = Math.max(4, Math.round((d.val / maxMs) * 100));
+      return `<div class="day-col"><div class="bar-fill" style="height:${pct}%" title="${fmtDur(d.val)}"></div><span>${d.label}</span></div>`;
+    }).join("");
+  }
+
+  // --- Ekran Güncelleme ---
+  function renderMs(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    card1.textContent = pad(Math.floor(totalSec / 3600));
+    card2.textContent = pad(Math.floor((totalSec % 3600) / 60));
+    card3.textContent = pad(totalSec % 60);
+  }
+
+  function updateUI() {
+    if (mode === "clock") {
+      const now = new Date();
+      card1.textContent = pad(now.getHours());
+      card2.textContent = pad(now.getMinutes());
+      card3.textContent = pad(now.getSeconds());
+    } else if (mode === "stopwatch") {
+      renderMs(swElapsedMs);
+    } else if (mode === "timer") {
+      renderMs(timerRemainMs);
+    } else if (mode === "pomodoro") {
+      renderMs(pomoRemainMs);
+      statusPill.textContent = `${pomoPhase === "work" ? "🍅 Odak" : "☕ Mola"} • Tur ${pomoRound}`;
+    }
+  }
+
+  function tick() {
+    const now = Date.now();
+    if (running) {
+      const delta = now - lastTick;
+      lastTick = now;
+      if (mode === "stopwatch") {
+        swElapsedMs += delta;
+        addUsageMs(delta);
+      } else if (mode === "timer") {
+        timerRemainMs -= delta;
+        addUsageMs(delta);
+        if (timerRemainMs <= 0) {
+          timerRemainMs = 0;
+          running = false;
+          startStopBtn.textContent = "Başlat";
+        }
+      } else if (mode === "pomodoro") {
+        pomoRemainMs -= delta;
+        if (pomoPhase === "work") addUsageMs(delta);
+        if (pomoRemainMs <= 0) {
+          if (pomoPhase === "work") {
+            pomoPhase = "break";
+            pomoRemainMs = pomoBreakMin * 60 * 1000;
+          } else {
+            pomoPhase = "work";
+            pomoRound += 1;
+            pomoRemainMs = pomoWorkMin * 60 * 1000;
+          }
+        }
+      }
+    }
+    updateUI();
+  }
+
+  // --- Kontroller ---
+  startStopBtn.addEventListener("click", () => {
+    if (!running) {
+      running = true;
+      lastTick = Date.now();
+      startStopBtn.textContent = "Durdur";
+    } else {
+      running = false;
+      startStopBtn.textContent = "Devam Et";
+    }
+    updateUI();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    running = false;
+    startStopBtn.textContent = "Başlat";
+    if (mode === "stopwatch") {
+      swElapsedMs = 0;
+      laps = [];
+      lapsBox.innerHTML = "";
+      lapsBox.classList.remove("show");
+    } else if (mode === "timer") {
+      const m = parseInt(document.getElementById("timerMinInput").value || "15", 10);
+      const s = parseInt(document.getElementById("timerSecInput").value || "0", 10);
+      timerRemainMs = (m * 60 + s) * 1000;
+    } else if (mode === "pomodoro") {
+      pomoPhase = "work";
+      pomoRound = 1;
+      pomoRemainMs = pomoWorkMin * 60 * 1000;
+    }
+    updateUI();
+  });
+
+  lapBtn.addEventListener("click", () => {
+    if (mode !== "stopwatch") return;
+    const totalSec = Math.floor(swElapsedMs / 1000);
+    const str = `${pad(Math.floor(totalSec / 3600))}:${pad(Math.floor((totalSec % 3600) / 60))}:${pad(totalSec % 60)}`;
+    laps.unshift({ idx: laps.length + 1, time: str });
+    lapsBox.innerHTML = laps.map(l => `<div class="lap-row"><span>Tur ${l.idx}</span><strong>${l.time}</strong></div>`).join("");
+    lapsBox.classList.add("show");
+  });
+
+  document.getElementById("applyTimerBtn").addEventListener("click", () => {
+    running = false;
+    startStopBtn.textContent = "Başlat";
+    const m = Math.max(0, parseInt(document.getElementById("timerMinInput").value || "0", 10));
+    const s = Math.max(0, Math.min(59, parseInt(document.getElementById("timerSecInput").value || "0", 10)));
+    timerRemainMs = (m * 60 + s) * 1000;
+    updateUI();
+  });
+
+  document.getElementById("applyPomoBtn").addEventListener("click", () => {
+    running = false;
+    startStopBtn.textContent = "Başlat";
+    pomoWorkMin = Math.max(1, parseInt(document.getElementById("pomoWorkInput").value || "25", 10));
+    pomoBreakMin = Math.max(1, parseInt(document.getElementById("pomoBreakInput").value || "5", 10));
+    pomoPhase = "work";
+    pomoRound = 1;
+    pomoRemainMs = pomoWorkMin * 60 * 1000;
+    updateUI();
+  });
+
+  // Mod Değiştirme
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      mode = btn.dataset.mode;
+      running = false;
+      startStopBtn.textContent = "Başlat";
+      controls.style.display = mode === "clock" ? "none" : "flex";
+      lapBtn.style.display = mode === "stopwatch" ? "inline-block" : "none";
+      lapsBox.classList.toggle("show", mode === "stopwatch" && laps.length > 0);
+      timerSettings.classList.toggle("show", mode === "timer");
+      pomoSettings.classList.toggle("show", mode === "pomodoro");
+      statusPill.classList.toggle("show", mode === "pomodoro");
+      updateUI();
+    });
+  });
+
+  // --- Çift Parmakla Boyut Ayarlama (Pinch-to-Zoom) ---
+  let clockScale = parseFloat(localStorage.getItem("flipdesk-scale") || "1");
+  document.documentElement.style.setProperty("--clock-scale", clockScale);
+
+  let initDist = 0, initScale = clockScale;
+  function getTouchDist(t) {
+    const dx = t[0].clientX - t[1].clientX;
+    const dy = t[0].clientY - t[1].clientY;
+    return Math.hypot(dx, dy);
+  }
+  window.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      initDist = getTouchDist(e.touches);
+      initScale = clockScale;
+    }
+  }, { passive: true });
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && initDist > 0) {
+      const ratio = getTouchDist(e.touches) / initDist;
+      clockScale = Math.min(1.8, Math.max(0.55, initScale * ratio));
+      document.documentElement.style.setProperty("--clock-scale", clockScale.toFixed(2));
+      localStorage.setItem("flipdesk-scale", clockScale.toFixed(2));
+    }
+  }, { passive: true });
+
+  // --- Paneller ---
+  document.getElementById("themeToggleBtn").addEventListener("click", () => {
+    statsPanel.classList.remove("open");
+    themePanel.classList.toggle("open");
+  });
+  document.getElementById("statsToggleBtn").addEventListener("click", () => {
+    themePanel.classList.remove("open");
+    renderStats();
+    statsPanel.classList.toggle("open");
+  });
+
+  function applyTheme(theme) {
+    document.body.setAttribute("data-theme", theme);
+    localStorage.setItem("flipdesk-theme", theme);
+    document.querySelectorAll(".theme-item").forEach((i) => i.classList.toggle("active", i.dataset.setTheme === theme));
+  }
+  const savedTheme = localStorage.getItem("flipdesk-theme");
+  if (savedTheme) applyTheme(savedTheme);
+  document.querySelectorAll(".theme-item").forEach((item) => item.addEventListener("click", () => applyTheme(item.dataset.setTheme)));
+
+  document.getElementById("fullscreenBtn").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  setInterval(tick, 250);
+  updateUI();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Flip Desk — Desenli &amp; Görsel Temalı Kronometre</title>
+<style>
+  :root {
+    --bg-color: #111111;
+    --bg-pattern: none;
+    --bg-image: none;
+    --bg-size: cover;
+    --bg-position: center;
+    --bg-repeat: no-repeat;
+    --overlay: rgba(0, 0, 0, 0.25);
+    --card-bg: rgba(24, 24, 24, 0.88);
+    --card-text: #f5f5f5;
+    --card-line: #0a0a0a;
+    --card-shadow: rgba(0, 0, 0, 0.55);
+    --accent: #7dd3fc;
+    --ui-bg: rgba(22, 22, 22, 0.82);
+    --ui-border: rgba(255, 255, 255, 0.16);
+    --ui-text: #f2f2f2;
+    --label-color: rgba(255, 255, 255, 0.78);
+    --clock-scale: 1;
+  }
+
+  /* Mevcut Desenler */
+  body[data-theme="grid-dark"] {
+    --bg-color: #121212;
+    --bg-pattern: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    --bg-size: 36px 36px;
+    --bg-repeat: repeat;
+    --overlay: transparent;
+  }
+  body[data-theme="dots-light"] {
+    --bg-color: #f4f1ea;
+    --bg-pattern: radial-gradient(#cfc8b8 1.5px, transparent 1.5px);
+    --bg-size: 24px 24px;
+    --bg-repeat: repeat;
+    --overlay: transparent;
+    --card-bg: rgba(35, 35, 35, 0.92);
+    --ui-bg: rgba(255, 255, 255, 0.88);
+    --ui-border: rgba(0, 0, 0, 0.14);
+    --ui-text: #222;
+    --label-color: rgba(0, 0, 0, 0.65);
+  }
+
+  /* Görsel Temalar */
+  body[data-theme="bulut-kir"] { --bg-color: #263b3d; --bg-image: url("wallpapers/bulut-kir.jpg"); --overlay: rgba(14, 24, 26, 0.35); --card-bg: rgba(22, 36, 38, 0.8); --accent: #a7f3d0; }
+  body[data-theme="piksel-gece"] { --bg-color: #162436; --bg-image: url("wallpapers/piksel-gece.jpg"); --overlay: rgba(10, 18, 30, 0.32); --card-bg: rgba(20, 32, 50, 0.82); --accent: #93c5fd; }
+  body[data-theme="kopekbaligi"] { --bg-color: #0d3b46; --bg-image: url("wallpapers/kopekbaligi.jpg"); --overlay: rgba(6, 26, 34, 0.3); --card-bg: rgba(11, 44, 54, 0.8); --accent: #5eead4; }
+  body[data-theme="gun-batimi-deniz"] { --bg-color: #2c3545; --bg-image: url("wallpapers/gun-batimi-deniz.jpg"); --overlay: rgba(20, 24, 34, 0.28); --card-bg: rgba(34, 38, 50, 0.78); --accent: #fdba74; }
+  body[data-theme="vadi-bulut"] { --bg-color: #2b3b2e; --bg-image: url("wallpapers/vadi-bulut.jpg"); --overlay: rgba(16, 24, 18, 0.28); --card-bg: rgba(28, 38, 30, 0.8); --accent: #fde68a; }
+  body[data-theme="beyaz-laleler"] { --bg-color: #4a5748; --bg-image: url("wallpapers/beyaz-laleler.jpg"); --overlay: rgba(35, 44, 34, 0.25); --card-bg: rgba(46, 56, 45, 0.8); --accent: #ecfdf5; }
+  body[data-theme="nehir-tablo"] { --bg-color: #263238; --bg-image: url("wallpapers/nehir-tablo.jpg"); --overlay: rgba(16, 22, 26, 0.32); --card-bg: rgba(33, 41, 44, 0.82); --accent: #fcd34d; }
+  body[data-theme="kuslu-aksam"] { --bg-color: #3a2a22; --bg-image: url("wallpapers/kuslu-aksam.jpg"); --overlay: rgba(24, 16, 12, 0.32); --card-bg: rgba(43, 31, 25, 0.82); --accent: #fb923c; }
+  body[data-theme="kemerli-deniz"] { --bg-color: #2c383d; --bg-image: url("wallpapers/kemerli-deniz.jpg"); --overlay: rgba(16, 22, 26, 0.28); --card-bg: rgba(36, 43, 47, 0.8); --accent: #7dd3fc; }
+  body[data-theme="isik-cayir"] { --bg-color: #273324; --bg-image: url("wallpapers/isik-cayir.jpg"); --overlay: rgba(16, 24, 15, 0.28); --card-bg: rgba(32, 42, 30, 0.8); --accent: #bef264; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-color);
+    background-image: var(--bg-image), var(--bg-pattern);
+    background-size: var(--bg-size);
+    background-position: var(--bg-position);
+    background-repeat: var(--bg-repeat);
+    color: var(--ui-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    position: relative;
+    touch-action: none;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .top-bar, .clock-stage, .status-pill, .controls, .laps-box, .bottom-actions, .panel {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Üst Mod Çubuğu */
+  .top-bar {
+    position: fixed;
+    top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    padding: 5px;
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+    max-width: 94vw;
+  }
+
+  .mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--ui-text);
+    opacity: 0.72;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-btn.active { background: var(--card-bg); color: var(--card-text); opacity: 1; }
+
+  /* Durum / Pomodoro Etiketi */
+  .status-pill {
+    margin-bottom: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+    display: none;
+  }
+  .status-pill.show { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* Büyük Saat Alanı + Çift Parmak Zoom */
+  .clock-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: scale(var(--clock-scale));
+    transform-origin: center center;
+    transition: transform 0.08s ease-out;
+  }
+
+  .clock-wrapper {
+    display: flex;
+    gap: clamp(10px, 2vw, 28px);
+    padding: 10px;
+  }
+
+  .unit-group { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .flip-card {
+    position: relative;
+    width: clamp(104px, 27vw, 310px);
+    height: clamp(128px, 31vw, 330px);
+    background: var(--card-bg);
+    color: var(--card-text);
+    border-radius: clamp(14px, 2.2vw, 26px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(60px, 16.5vw, 215px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    box-shadow: 0 20px 46px var(--card-shadow);
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+  }
+
+  .flip-card::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 3px;
+    background: var(--card-line);
+    transform: translateY(-50%);
+  }
+
+  .unit-label {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--label-color);
+  }
+
+  /* Ekstra Ayar Satırı (Zamanlayıcı / Pomodoro) */
+  .mode-settings {
+    margin-top: 16px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    padding: 8px 12px;
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 2;
+  }
+  .mode-settings.show { display: flex; flex-wrap: wrap; justify-content: center; }
+  .mode-settings input {
+    width: 58px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-border);
+    background: rgba(255,255,255,0.1);
+    color: var(--ui-text);
+    font-weight: 700;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  /* Kontroller */
+  .controls {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+    padding: 12px 22px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+  .ctrl-btn.primary { background: var(--card-bg); color: var(--card-text); min-width: 118px; }
+
+  /* Tur (Lap) Listesi */
+  .laps-box {
+    margin-top: 14px;
+    width: min(360px, 90vw);
+    max-height: 115px;
+    overflow-y: auto;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    padding: 8px 12px;
+    backdrop-filter: blur(10px);
+    display: none;
+    touch-action: pan-y;
+  }
+  .laps-box.show { display: block; }
+  .lap-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-variant-numeric: tabular-nums;
+  }
+  .lap-row:last-child { border-bottom: none; }
+
+  /* Alt Sağ Aksiyonlar */
+  .bottom-actions {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .icon-btn {
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    color: var(--ui-text);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Açılır Paneller (Temalar & İstatistikler) */
+  .panel {
+    position: fixed;
+    bottom: 70px;
+    right: 18px;
+    width: min(330px, calc(100vw - 36px));
+    max-height: 62vh;
+    overflow-y: auto;
+    background: var(--ui-bg);
+    border: 1px solid var(--ui-border);
+    border-radius: 18px;
+    padding: 14px;
+    backdrop-filter: blur(14px);
+    display: none;
+    touch-action: pan-y;
+  }
+  .panel.open { display: block; }
+  .panel h3 { font-size: 12px; opacity: 0.78; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .theme-item {
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(128,128,128,0.12);
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .theme-item.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+    background-size: cover; background-position: center;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .stats-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-card strong { display: block; font-size: 18px; margin-top: 4px; color: var(--accent); }
+  .week-bars { display: flex; align-items: flex-end; justify-content: space-between; height: 95px; gap: 6px; padding-top: 8px; }
+  .day-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; height: 100%; justify-content: flex-end; }
+  .bar-fill { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; min-height: 4px; opacity: 0.9; }
+</style>
+</head>
+<body data-theme="piksel-gece">
+
+  <div class="top-bar">
+    <button class="mode-btn active" data-mode="stopwatch">Kronometre</button>
+    <button class="mode-btn" data-mode="pomodoro">Pomodoro</button>
+    <button class="mode-btn" data-mode="timer">Zamanlayıcı</button>
+    <button class="mode-btn" data-mode="clock">Saat</button>
+  </div>
+
+  <div class="status-pill" id="statusPill">🍅 Odak • Tur 1</div>
+
+  <div class="clock-stage" id="clockStage">
+    <div class="clock-wrapper">
+      <div class="unit-group"><div class="flip-card" id="card1">00</div><div class="unit-label">Saat</div></div>
+      <div class="unit-group"><div class="flip-card" id="card2">00</div><div class="unit-label">Dakika</div></div>
+      <div class="unit-group"><div class="flip-card" id="card3">00</div><div class="unit-label">Saniye</div></div>
+    </div>
+  </div>
+
+  <!-- Zamanlayıcı Ayarları -->
+  <div class="mode-settings" id="timerSettings">
+    <span>Süre:</span>
+    <input type="number" id="timerMinInput" min="0" max="999" value="15"> dk
+    <input type="number" id="timerSecInput" min="0" max="59" value="0"> sn
+    <button class="ctrl-btn" id="applyTimerBtn" style="padding:6px 12px; font-size:12px;">Ayarla</button>
+  </div>
+
+  <!-- Pomodoro Ayarları -->
+  <div class="mode-settings" id="pomoSettings">
+    <span>Odak:</span>
+    <input type="number" id="pomoWorkInput" min="1" max="120" value="25"> dk
+    <span>Mola:</span>
+    <input type="number" id="pomoBreakInput" min="1" max="60" value="5"> dk
+    <button class="ctrl-btn" id="applyPomoBtn" style="padding:6px 12px; font-size:12px;">Uygula</button>
+  </div>
+
+  <div class="controls" id="controls">
+    <button class="ctrl-btn primary" id="startStopBtn">Başlat</button>
+    <button class="ctrl-btn" id="lapBtn">Tur</button>
+    <button class="ctrl-btn" id="resetBtn">Sıfırla</button>
+  </div>
+
+  <div class="laps-box" id="lapsBox"></div>
+
+  <div class="bottom-actions">
+    <button class="icon-btn" id="statsToggleBtn">📊 Süreler</button>
+    <button class="icon-btn" id="themeToggleBtn">🎨 Temalar</button>
+    <button class="icon-btn" id="fullscreenBtn">⛶ Tam Ekran</button>
+  </div>
+
+  <!-- Tema Paneli -->
+  <div class="panel" id="themePanel">
+    <h3>Görsel &amp; Desen Temaları</h3>
+    <div class="theme-grid">
+      <button class="theme-item active" data-set-theme="piksel-gece"><span class="swatch" style="background-image:url('wallpapers/piksel-gece.jpg')"></span>Piksel Gece</button>
+      <button class="theme-item" data-set-theme="bulut-kir"><span class="swatch" style="background-image:url('wallpapers/bulut-kir.jpg')"></span>Bulutlu Kır</button>
+      <button class="theme-item" data-set-theme="kopekbaligi"><span class="swatch" style="background-image:url('wallpapers/kopekbaligi.jpg')"></span>Okyanus</button>
+      <button class="theme-item" data-set-theme="gun-batimi-deniz"><span class="swatch" style="background-image:url('wallpapers/gun-batimi-deniz.jpg')"></span>Gün Batımı</button>
+      <button class="theme-item" data-set-theme="vadi-bulut"><span class="swatch" style="background-image:url('wallpapers/vadi-bulut.jpg')"></span>Vadi Bulutu</button>
+      <button class="theme-item" data-set-theme="beyaz-laleler"><span class="swatch" style="background-image:url('wallpapers/beyaz-laleler.jpg')"></span>Beyaz Laleler</button>
+      <button class="theme-item" data-set-theme="nehir-tablo"><span class="swatch" style="background-image:url('wallpapers/nehir-tablo.jpg')"></span>Nehir Tablo</button>
+      <button class="theme-item" data-set-theme="kuslu-aksam"><span class="swatch" style="background-image:url('wallpapers/kuslu-aksam.jpg')"></span>Kuşlu Akşam</button>
+      <button class="theme-item" data-set-theme="kemerli-deniz"><span class="swatch" style="background-image:url('wallpapers/kemerli-deniz.jpg')"></span>Kemerli Deniz</button>
+      <button class="theme-item" data-set-theme="isik-cayir"><span class="swatch" style="background-image:url('wallpapers/isik-cayir.jpg')"></span>Işık Çayırı</button>
+      <button class="theme-item" data-set-theme="grid-dark"><span class="swatch" style="background:#121212"></span>Koyu Izgara</button>
+      <button class="theme-item" data-set-theme="dots-light"><span class="swatch" style="background:#f4f1ea"></span>Noktalı</button>
+    </div>
+  </div>
+
+  <!-- İstatistik Paneli -->
+  <div class="panel" id="statsPanel">
+    <h3>Günlük &amp; Haftalık Kullanım</h3>
+    <div class="stats-cards">
+      <div class="stat-card">Bugün<strong id="todayTotal">0 dk</strong></div>
+      <div class="stat-card">Bu Hafta<strong id="weekTotal">0 dk</strong></div>
+    </div>
+    <div class="week-bars" id="weekBars"></div>
+  </div>
+
+<script>
+  let mode = "stopwatch"; // stopwatch | pomodoro | timer | clock
+  let running = false;
+  let lastTick = 0;
+
+  // Kronometre
+  let swElapsedMs = 0;
+  let laps = [];
+
+  // Zamanlayıcı
+  let timerRemainMs = 15 * 60 * 1000;
+
+  // Pomodoro
+  let pomoWorkMin = 25;
+  let pomoBreakMin = 5;
+  let pomoPhase = "work"; // work | break
+  let pomoRound = 1;
+  let pomoRemainMs = pomoWorkMin * 60 * 1000;
+
+  // Elemanlar
+  const card1 = document.getElementById("card1"), card2 = document.getElementById("card2"), card3 = document.getElementById("card3");
+  const statusPill = document.getElementById("statusPill");
+  const controls = document.getElementById("controls");
+  const startStopBtn = document.getElementById("startStopBtn");
+  const lapBtn = document.getElementById("lapBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const lapsBox = document.getElementById("lapsBox");
+  const timerSettings = document.getElementById("timerSettings");
+  const pomoSettings = document.getElementById("pomoSettings");
+  const themePanel = document.getElementById("themePanel");
+  const statsPanel = document.getElementById("statsPanel");
+
+  const pad = (n) => String(n).padStart(2, "0");
+
+  // --- Kullanım İstatistikleri (localStorage) ---
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem("flipdesk-stats") || "{}"); }
+    catch { return {}; }
+  }
+  function addUsageMs(ms) {
+    if (ms <= 0) return;
+    const stats = loadStats();
+    const key = getTodayKey();
+    stats[key] = (stats[key] || 0) + ms;
+    localStorage.setItem("flipdesk-stats", JSON.stringify(stats));
+  }
+  function fmtDur(ms) {
+    const totalMin = Math.floor(ms / 60000);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return h > 0 ? `${h}s ${m}dk` : `${m} dk`;
+  }
+  function renderStats() {
+    const stats = loadStats();
+    const todayKey = getTodayKey();
+    document.getElementById("todayTotal").textContent = fmtDur(stats[todayKey] || 0);
+
+    const dayNames = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+    const days = [];
+    let weekMs = 0;
+    let maxMs = 60000;
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const val = stats[k] || 0;
+      weekMs += val;
+      if (val > maxMs) maxMs = val;
+      days.push({ label: dayNames[d.getDay()], val });
+    }
+    document.getElementById("weekTotal").textContent = fmtDur(weekMs);
+    document.getElementById("weekBars").innerHTML = days.map(d => {
+      const pct = Math.max(4, Math.round((d.val / maxMs) * 100));
+      return `<div class="day-col"><div class="bar-fill" style="height:${pct}%" title="${fmtDur(d.val)}"></div><span>${d.label}</span></div>`;
+    }).join("");
+  }
+
+  // --- Ekran Güncelleme ---
+  function renderMs(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    card1.textContent = pad(Math.floor(totalSec / 3600));
+    card2.textContent = pad(Math.floor((totalSec % 3600) / 60));
+    card3.textContent = pad(totalSec % 60);
+  }
+
+  function updateUI() {
+    if (mode === "clock") {
+      const now = new Date();
+      card1.textContent = pad(now.getHours());
+      card2.textContent = pad(now.getMinutes());
+      card3.textContent = pad(now.getSeconds());
+    } else if (mode === "stopwatch") {
+      renderMs(swElapsedMs);
+    } else if (mode === "timer") {
+      renderMs(timerRemainMs);
+    } else if (mode === "pomodoro") {
+      renderMs(pomoRemainMs);
+      statusPill.textContent = `${pomoPhase === "work" ? "🍅 Odak" : "☕ Mola"} • Tur ${pomoRound}`;
+    }
+  }
+
+  function tick() {
+    const now = Date.now();
+    if (running) {
+      const delta = now - lastTick;
+      lastTick = now;
+      if (mode === "stopwatch") {
+        swElapsedMs += delta;
+        addUsageMs(delta);
+      } else if (mode === "timer") {
+        timerRemainMs -= delta;
+        addUsageMs(delta);
+        if (timerRemainMs <= 0) {
+          timerRemainMs = 0;
+          running = false;
+          startStopBtn.textContent = "Başlat";
+        }
+      } else if (mode === "pomodoro") {
+        pomoRemainMs -= delta;
+        if (pomoPhase === "work") addUsageMs(delta);
+        if (pomoRemainMs <= 0) {
+          if (pomoPhase === "work") {
+            pomoPhase = "break";
+            pomoRemainMs = pomoBreakMin * 60 * 1000;
+          } else {
+            pomoPhase = "work";
+            pomoRound += 1;
+            pomoRemainMs = pomoWorkMin * 60 * 1000;
+          }
+        }
+      }
+    }
+    updateUI();
+  }
+
+  // --- Kontroller ---
+  startStopBtn.addEventListener("click", () => {
+    if (!running) {
+      running = true;
+      lastTick = Date.now();
+      startStopBtn.textContent = "Durdur";
+    } else {
+      running = false;
+      startStopBtn.textContent = "Devam Et";
+    }
+    updateUI();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    running = false;
+    startStopBtn.textContent = "Başlat";
+    if (mode === "stopwatch") {
+      swElapsedMs = 0;
+      laps = [];
+      lapsBox.innerHTML = "";
+      lapsBox.classList.remove("show");
+    } else if (mode === "timer") {
+      const m = parseInt(document.getElementById("timerMinInput").value || "15", 10);
+      const s = parseInt(document.getElementById("timerSecInput").value || "0", 10);
+      timerRemainMs = (m * 60 + s) * 1000;
+    } else if (mode === "pomodoro") {
+      pomoPhase = "work";
+      pomoRound = 1;
+      pomoRemainMs = pomoWorkMin * 60 * 1000;
+    }
+    updateUI();
+  });
+
+  lapBtn.addEventListener("click", () => {
+    if (mode !== "stopwatch") return;
+    const totalSec = Math.floor(swElapsedMs / 1000);
+    const str = `${pad(Math.floor(totalSec / 3600))}:${pad(Math.floor((totalSec % 3600) / 60))}:${pad(totalSec % 60)}`;
+    laps.unshift({ idx: laps.length + 1, time: str });
+    lapsBox.innerHTML = laps.map(l => `<div class="lap-row"><span>Tur ${l.idx}</span><strong>${l.time}</strong></div>`).join("");
+    lapsBox.classList.add("show");
+  });
+
+  document.getElementById("applyTimerBtn").addEventListener("click", () => {
+    running = false;
+    startStopBtn.textContent = "Başlat";
+    const m = Math.max(0, parseInt(document.getElementById("timerMinInput").value || "0", 10));
+    const s = Math.max(0, Math.min(59, parseInt(document.getElementById("timerSecInput").value || "0", 10)));
+    timerRemainMs = (m * 60 + s) * 1000;
+    updateUI();
+  });
+
+  document.getElementById("applyPomoBtn").addEventListener("click", () => {
+    running = false;
+    startStopBtn.textContent = "Başlat";
+    pomoWorkMin = Math.max(1, parseInt(document.getElementById("pomoWorkInput").value || "25", 10));
+    pomoBreakMin = Math.max(1, parseInt(document.getElementById("pomoBreakInput").value || "5", 10));
+    pomoPhase = "work";
+    pomoRound = 1;
+    pomoRemainMs = pomoWorkMin * 60 * 1000;
+    updateUI();
+  });
+
+  // Mod Değiştirme
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      mode = btn.dataset.mode;
+      running = false;
+      startStopBtn.textContent = "Başlat";
+      controls.style.display = mode === "clock" ? "none" : "flex";
+      lapBtn.style.display = mode === "stopwatch" ? "inline-block" : "none";
+      lapsBox.classList.toggle("show", mode === "stopwatch" && laps.length > 0);
+      timerSettings.classList.toggle("show", mode === "timer");
+      pomoSettings.classList.toggle("show", mode === "pomodoro");
+      statusPill.classList.toggle("show", mode === "pomodoro");
+      updateUI();
+    });
+  });
+
+  // --- Çift Parmakla Boyut Ayarlama (Pinch-to-Zoom) ---
+  let clockScale = parseFloat(localStorage.getItem("flipdesk-scale") || "1");
+  document.documentElement.style.setProperty("--clock-scale", clockScale);
+
+  let initDist = 0, initScale = clockScale;
+  function getTouchDist(t) {
+    const dx = t[0].clientX - t[1].clientX;
+    const dy = t[0].clientY - t[1].clientY;
+    return Math.hypot(dx, dy);
+  }
+  window.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      initDist = getTouchDist(e.touches);
+      initScale = clockScale;
+    }
+  }, { passive: true });
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && initDist > 0) {
+      const ratio = getTouchDist(e.touches) / initDist;
+      clockScale = Math.min(1.8, Math.max(0.55, initScale * ratio));
+      document.documentElement.style.setProperty("--clock-scale", clockScale.toFixed(2));
+      localStorage.setItem("flipdesk-scale", clockScale.toFixed(2));
+    }
+  }, { passive: true });
+
+  // --- Paneller ---
+  document.getElementById("themeToggleBtn").addEventListener("click", () => {
+    statsPanel.classList.remove("open");
+    themePanel.classList.toggle("open");
+  });
+  document.getElementById("statsToggleBtn").addEventListener("click", () => {
+    themePanel.classList.remove("open");
+    renderStats();
+    statsPanel.classList.toggle("open");
+  });
+
+  function applyTheme(theme) {
+    document.body.setAttribute("data-theme", theme);
+    localStorage.setItem("flipdesk-theme", theme);
+    document.querySelectorAll(".theme-item").forEach((i) => i.classList.toggle("active", i.dataset.setTheme === theme));
+  }
+  const savedTheme = localStorage.getItem("flipdesk-theme");
+  if (savedTheme) applyTheme(savedTheme);
+  document.querySelectorAll(".theme-item").forEach((item) => item.addEventListener("click", () => applyTheme(item.dataset.setTheme)));
+
+  document.getElementById("fullscreenBtn").addEventListener("click", () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  setInterval(tick, 250);
+  updateUI();
+</script>
+</body>
+</html>
